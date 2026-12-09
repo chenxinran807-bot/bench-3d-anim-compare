@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>3D 人物动作代码生成 Agent 评测 · 48 视频对比台</title>
+<style>
+  :root {
+    --bg: #f6f8fa;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --accent: #0f766e;
+    --accent-soft: #ecfdf5;
+    --dark-vid: #0b101a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1420px; margin: 0 auto; padding: 24px 20px 64px; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: 16px; margin-bottom: 20px;
+  }
+  h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+  .sub { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; }
+  .mode-tabs {
+    display: inline-flex; background: #e2e8f0; padding: 4px; border-radius: 10px; gap: 4px;
+  }
+  .mode-tabs button {
+    border: 0; background: transparent; padding: 8px 14px; border-radius: 7px;
+    font-size: 13.5px; font-weight: 600; color: #334155; cursor: pointer; transition: all .15s;
+  }
+  .mode-tabs button.active {
+    background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(15,23,42,.12);
+  }
+
+  /* Leaderboard strip */
+  .board {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px;
+  }
+  .mcard {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; position: relative; overflow: hidden;
+  }
+  .mcard::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3.5px;
+    background: var(--mcol);
+  }
+  .mcard-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .mrank { font-size: 12px; font-weight: 700; color: var(--mcol); }
+  .mname { font-size: 15px; font-weight: 700; margin-top: 2px; }
+  .mscore { font-size: 26px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+  .mscore small { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .mstats {
+    display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px;
+    font-size: 12px; color: #334155;
+  }
+  .mstats span b { color: var(--ink); }
+  .mnote { margin-top: 8px; font-size: 12px; color: var(--muted); }
+
+  /* Collapsible charts bar */
+  .charts-box {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 16px; margin-bottom: 18px;
+  }
+  .charts-head {
+    display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none;
+  }
+  .charts-head strong { font-size: 14px; }
+  .charts-head span { font-size: 12.5px; color: var(--muted); }
+  .charts-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px;
+  }
+  .charts-grid.hidden { display: none; }
+  .chart-item {
+    border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; cursor: zoom-in;
+  }
+  .chart-item img { width: 100%; display: block; }
+  .chart-cap { padding: 6px 10px; font-size: 12px; color: var(--muted); background: #f8fafc; border-top: 1px solid var(--line); }
+
+  /* Filter & controls bar */
+  .controls {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+  .pill-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill {
+    border: 1px solid var(--line); background: #fff; color: #334155;
+    padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all .15s;
+  }
+  .pill:hover { border-color: #94a3b8; }
+  .pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .pill.track.active { background: var(--accent); border-color: var(--accent); }
+  .btn {
+    border: 1px solid var(--line); background: #f8fafc; color: var(--ink);
+    padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { background: #e2e8f0; }
+  .btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .meta-line { font-size: 12.5px; color: var(--muted); }
+
+  /* Side-by-side 4-video grid */
+  .grid4 {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+  }
+  .vcard {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    box-shadow: 0 1px 2px rgba(15,23,42,.04);
+  }
+  .vhead {
+    padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--line); background: #fafcff;
+  }
+  .vtitle { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .vbadge {
+    font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: #f1f5f9; color: #334155;
+  }
+  .vwrap { background: var(--dark-vid); aspect-ratio: 16/9; position: relative; }
+  .vwrap video { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .vfoot { padding: 8px 14px; font-size: 12px; color: var(--muted); background: #fff; }
+
+  /* 2x2 sync blind view */
+  .sync-box {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  }
+  .sync-head {
+    padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; border-bottom: 1px solid var(--line); background: #fafcff;
+  }
+  .sync-vid-wrap { background: var(--dark-vid); max-width: 1120px; margin: 16px auto; border-radius: 8px; overflow: hidden; }
+  .sync-vid-wrap video { width: 100%; display: block; }
+  .reveal-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    padding: 0 16px 16px; max-width: 1120px; margin: 0 auto;
+  }
+  .rpill {
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px;
+    background: #f8fafc; font-size: 13px; text-align: center;
+  }
+  .rpill b { color: var(--ink); }
+
+  /* Matrix 48 overview */
+  .matrix-section { margin-bottom: 24px; }
+  .matrix-section h3 { margin: 0 0 10px; font-size: 16px; }
+  .matrix-table { width: 100%; border-collapse: separate; border-spacing: 8px; }
+  .matrix-table th { font-size: 13px; padding: 6px; color: #334155; }
+  .mcell {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    overflow: hidden; cursor: pointer; transition: transform .12s, box-shadow .12s;
+  }
+  .mcell:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(15,23,42,.10); }
+  .mcell video { width: 100%; aspect-ratio: 16/9; display: block; background: var(--dark-vid); object-fit: cover; }
+  .mcell-cap { padding: 5px 8px; font-size: 11.5px; color: #475569; text-align: center; }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(15,23,42,.88); display: none;
+    align-items: center; justify-content: center; padding: 24px; z-index: 999; cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 8px; background: #fff; }
+
+  @media (max-width: 960px) {
+    .board { grid-template-columns: repeat(2, 1fr); }
+    .charts-grid { grid-template-columns: 1fr; }
+    .grid4 { grid-template-columns: 1fr; }
+    .reveal-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .board { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>纯代码 3D 人物动作 Agent 评测 · 48 视频对比台</h1>
+      <p class="sub">4 模型 × 2 轨道（A 纯代码从零搭建 / B 统一 65 骨骨架）× 6 动作 = 48 组 30fps 原片 · 双盲同屏评定 + 人眼抽检校准</p>
+    </div>
+    <div class="mode-tabs" id="modeTabs">
+      <button data-mode="compare" class="active">四模型同屏对比</button>
+      <button data-mode="blind">2×2 同步盲测</button>
+      <button data-mode="matrix">48 格总览</button>
+    </div>
+  </header>
+
+  <section class="board" id="board"></section>
+
+  <section class="charts-box">
+    <div class="charts-head" id="chartsToggle">
+      <strong>量化分析主图（点击图片可全屏放大）</strong>
+      <span id="chartsHint">点击收起 ▲</span>
+    </div>
+    <div class="charts-grid" id="chartsGrid">
+      <div class="chart-item" onclick="openLightbox('charts/fig1_bench48_track_and_leverage.png')">
+        <img src="charts/fig1_bench48_track_and_leverage.png" alt="双轨梯队与能力剥离杠杆" />
+        <div class="chart-cap">图 1：四模型双轨梯队得分与 B-A 能力剥离杠杆</div>
+      </div>
+      <div class="chart-item" onclick="openLightbox('charts/fig2_bench48_behavior_and_efficiency.png')">
+        <img src="charts/fig2_bench48_behavior_and_efficiency.png" alt="Agent 行为构成与看图改错效率前沿" />
+        <div class="chart-cap">图 2：Agent 行为构成拆解与「看图改错」闭环转化效率前沿</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls" id="controlsBar">
+    <div class="row">
+      <div class="pill-group" id="trackPills"></div>
+      <div class="pill-group">
+        <button class="btn" id="btnReplay">↻ 同步重播</button>
+        <button class="btn" id="btnPlayPause">⏯ 同步播放/暂停</button>
+        <button class="btn" data-rate="0.5">0.5× 慢放</button>
+        <button class="btn active" data-rate="1">1.0× 原速</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="pill-group" id="taskPills"></div>
+      <div class="meta-line" id="taskFocus"></div>
+    </div>
+  </section>
+
+  <main id="stage"></main>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img id="lightboxImg" src="" alt="" />
+</div>
+
+<script>
+const DATA = {"models": [{"slug": "claude-fable-5-2", "name": "Claude Fable 5.2", "color": "#059669", "total": 81.5, "a": 79.0, "b": 84.2, "delta": "+5.2", "calls": 81, "vis": 18.8, "loops": 6.2, "extraImgs": 22.2, "codeKB": 177, "note": "两轨第一，物理节奏与看图纠错最稳，12 题零硬伤"}, {"slug": "gpt-6-2-astra", "name": "GPT-6.2 Astra", "color": "#2563EB", "total": 66.1, "a": 57.5, "b": 74.7, "delta": "+17.2", "calls": 60, "vis": 5.2, "loops": 3.3, "extraImgs": 1.6, "codeKB": 43, "note": "极简稳健，B 轨接地扎实，但发力偏僵、局部易失真"}, {"slug": "gemini-4-neon", "name": "Gemini 4 Neon", "color": "#D97706", "total": 59.5, "a": 62.2, "b": 56.8, "delta": "-5.4", "calls": 77, "vis": 8.8, "loops": 5.2, "extraImgs": 0.9, "codeKB": 97, "note": "唯一 A > B，造型审美上限高（蛙泳双冠），长链路波动大"}, {"slug": "deepseek-v4-1-flash", "name": "DeepSeek V4.1 Flash", "color": "#DC2626", "total": 46.7, "a": 37.0, "b": 56.4, "delta": "+19.4", "calls": 180, "vis": 47.2, "loops": 10.7, "extraImgs": 18.9, "codeKB": 129, "note": "高频看图改错空转（均 180 步 / 47 次看图），视觉判错失灵"}], "tracks": [{"id": "purecode", "name": "A 轨 · 纯代码从零搭建", "desc": "人物、服饰、道具与舞台全靠代码生成，测端到端全栈能力"}, {"id": "ybot3js", "name": "B 轨 · 统一 65 骨骨架", "desc": "给好统一标准人形骨架，剥离建模负担，纯比动作编排与物理自然度"}], "tasks": [{"id": "ballet-5s", "name": "芭蕾舞", "tag": "5s · 进阶", "focus": "旋转衔接、单腿支撑与舒展线条"}, {"id": "breaking-5s", "name": "街舞 Breaking", "tag": "5s · 进阶", "focus": "下地律动、手撑地板步与定格 Freeze"}, {"id": "classical-fan-5s", "name": "古典舞·执扇舞", "tag": "5s · 进阶", "focus": "转身扬扇、屈膝下沉身韵与服装/扇面防穿模"}, {"id": "sword-slash-2s", "name": "持剑连续挥砍", "tag": "2s · 基础", "focus": "步法重心联动与连续双斩发力"}, {"id": "breaststroke-2s", "name": "水面蛙泳", "tag": "2s · 基础", "focus": "俯卧划臂抱水、抬头换气与蹬夹滑行节奏"}, {"id": "backjump-turn-2s", "name": "持剑后跳转身 180°", "tag": "2s · 基础", "focus": "屈膝蓄力、腾空转身 180° 与落地缓冲"}], "blindKey": {"purecode__ballet-5s": {"M1": "DeepSeek V4.1 Flash", "M2": "Gemini 4 Neon", "M3": "Claude Fable 5.2", "M4": "GPT-6.2 Astra"}, "purecode__breaking-5s": {"M1": "DeepSeek V4.1 Flash", "M2": "Claude Fable 5.2", "M3": "Gemini 4 Neon", "M4": "GPT-6.2 Astra"}, "purecode__classical-fan-5s": {"M1": "GPT-6.2 Astra", "M2": "DeepSeek V4.1 Flash", "M3": "Claude Fable 5.2", "M4": "Gemini 4 Neon"}, "purecode__sword-slash-2s": {"M1": "Gemini 4 Neon", "M2": "Claude Fable 5.2", "M3": "GPT-6.2 Astra", "M4": "DeepSeek V4.1 Flash"}, "purecode__breaststroke-2s": {"M1": "Claude Fable 5.2", "M2": "GPT-6.2 Astra", "M3": "DeepSeek V4.1 Flash", "M4": "Gemini 4 Neon"}, "purecode__backjump-turn-2s": {"M1": "Claude Fable 5.2", "M2": "Gemini 4 Neon", "M3": "DeepSeek V4.1 Flash", "M4": "GPT-6.2 Astra"}, "ybot3js__ballet-5s": {"M1": "Gemini 4 Neon", "M2": "DeepSeek V4.1 Flash", "M3": "Claude Fable 5.2", "M4": "GPT-6.2 Astra"}, "ybot3js__breaking-5s": {"M1": "Claude Fable 5.2", "M2": "GPT-6.2 Astra", "M3": "DeepSeek V4.1 Flash", "M4": "Gemini 4 Neon"}, "ybot3js__classical-fan-5s": {"M1": "GPT-6.2 Astra", "M2": "Gemini 4 Neon", "M3": "Claude Fable 5.2", "M4": "DeepSeek V4.1 Flash"}, "ybot3js__sword-slash-2s": {"M1": "Claude Fable 5.2", "M2": "Gemini 4 Neon", "M3": "GPT-6.2 Astra", "M4": "DeepSeek V4.1 Flash"}, "ybot3js__breaststroke-2s": {"M1": "Gemini 4 Neon", "M2": "Claude Fable 5.2", "M3": "GPT-6.2 Astra", "M4": "DeepSeek V4.1 Flash"}, "ybot3js__backjump-turn-2s": {"M1": "Claude Fable 5.2", "M2": "GPT-6.2 Astra", "M3": "Gemini 4 Neon", "M4": "DeepSeek V4.1 Flash"}}};
+
+const state = {
+  mode: 'compare',
+  track: 'purecode',
+  task: 'ballet-5s',
+  rate: 1.0,
+  revealed: false,
+};
+
+function renderBoard() {
+  const el = document.getElementById('board');
+  el.innerHTML = DATA.models.map((m, idx) => `
+    <div class="mcard" style="--mcol:${m.color}">
+      <div class="mcard-top">
+        <div>
+          <div class="mrank">#${idx + 1}</div>
+          <div class="mname">${m.name}</div>
+        </div>
+        <div class="mscore">${m.total.toFixed(1)}<small> /100</small></div>
+      </div>
+      <div class="mstats">
+        <span>A 轨 <b>${m.a.toFixed(1)}</b></span>
+        <span>B 轨 <b>${m.b.toFixed(1)}</b></span>
+        <span>B-A <b>${m.delta}</b></span>
+        <span>均 <b>${m.calls}</b> 步</span>
+        <span>看图 <b>${m.vis}</b> 次</span>
+        <span>闭环 <b>${m.loops}</b> 轮</span>
+      </div>
+      <div class="mnote">${m.note}</div>
+    </div>
+  `).join('');
+}
+
+function renderControls() {
+  const tp = document.getElementById('trackPills');
+  tp.innerHTML = DATA.tracks.map(t => `
+    <button class="pill track ${state.track === t.id ? 'active' : ''}" data-track="${t.id}">${t.name}</button>
+  `).join('');
+  tp.querySelectorAll('button').forEach(b => b.onclick = () => {
+    state.track = b.dataset.track;
+    state.revealed = false;
+    renderControls();
+    renderStage();
+  });
+
+  const kp = document.getElementById('taskPills');
+  kp.innerHTML = DATA.tasks.map(k => `
+    <button class="pill ${state.task === k.id ? 'active' : ''}" data-task="${k.id}">${k.name} · ${k.tag.split(' ')[0]}</button>
+  `).join('');
+  kp.querySelectorAll('button').forEach(b => b.onclick = () => {
+    state.task = b.dataset.task;
+    state.revealed = false;
+    renderControls();
+    renderStage();
+  });
+
+  const curTrack = DATA.tracks.find(t => t.id === state.track);
+  const curTask = DATA.tasks.find(k => k.id === state.task);
+  document.getElementById('taskFocus').textContent = `${curTrack.desc} ｜ 考核要点：${curTask.focus}`;
+  document.getElementById('controlsBar').style.display = state.mode === 'matrix' ? 'none' : 'flex';
+}
+
+function applyRateToAll() {
+  document.querySelectorAll('#stage video').forEach(v => {
+    v.playbackRate = state.rate;
+  });
+}
+
+function renderCompare() {
+  const stage = document.getElementById('stage');
+  const isA = state.track === 'purecode';
+  stage.innerHTML = `<div class="grid4">` + DATA.models.map((m, i) => {
+    const src = `videos/${m.slug}__${state.track}__${state.task}.mp4`;
+    const trScore = isA ? m.a : m.b;
+    return `
+      <div class="vcard">
+        <div class="vhead">
+          <div class="vtitle"><span class="dot" style="background:${m.color}"></span>#${i+1} ${m.name}</div>
+          <div class="vbadge">总分 ${m.total.toFixed(1)} · 本轨均分 ${trScore.toFixed(1)}</div>
+        </div>
+        <div class="vwrap">
+          <video src="${src}" controls loop autoplay muted playsinline preload="metadata"></video>
+        </div>
+        <div class="vfoot">均 ${m.calls} 步 · 多模态看图 ${m.vis} 次 · 改错闭环 ${m.loops} 轮 · 额外特写 ${m.extraImgs} 张</div>
+      </div>
+    `;
+  }).join('') + `</div>`;
+  applyRateToAll();
+}
+
+function renderBlind() {
+  const qid = `${state.track}__${state.task}`;
+  const mp = DATA.blindKey[qid] || {};
+  const curTask = DATA.tasks.find(k => k.id === state.task);
+  const curTrack = DATA.tracks.find(t => t.id === state.track);
+  const stage = document.getElementById('stage');
+  stage.innerHTML = `
+    <div class="sync-box">
+      <div class="sync-head">
+        <div>
+          <strong>2×2 全帧 30fps 同步匿名对比 · ${curTrack.name} / ${curTask.name}</strong>
+          <div class="meta-line">左上 M1 ｜ 右上 M2 ｜ 左下 M3 ｜ 右下 M4（随机打乱，建议先盲看再揭盲）</div>
+        </div>
+        <button class="btn ${state.revealed ? 'active' : ''}" id="btnReveal">${state.revealed ? '隐藏答案' : '👀 揭盲查看对应模型'}</button>
+      </div>
+      <div class="sync-vid-wrap">
+        <video src="videos_2x2/${qid}.mp4" controls loop autoplay muted playsinline></video>
+      </div>
+      <div class="reveal-grid">
+        ${['M1','M2','M3','M4'].map((lbl, idx) => {
+          const pos = ['左上','右上','左下','右下'][idx];
+          return `<div class="rpill">${pos} <b>${lbl}</b>：${state.revealed ? `<b>${mp[lbl] || '-'}</b>` : '（盲测隐藏）'}</div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+  document.getElementById('btnReveal').onclick = () => {
+    state.revealed = !state.revealed;
+    renderBlind();
+  };
+  applyRateToAll();
+}
+
+function renderMatrix() {
+  const stage = document.getElementById('stage');
+  stage.innerHTML = DATA.tracks.map(tr => `
+    <div class="matrix-section">
+      <h3>${tr.name} <span class="meta-line">（点击任意视频进入四模型同屏对比）</span></h3>
+      <table class="matrix-table">
+        <thead>
+          <tr>
+            <th style="width:120px;text-align:left">动作</th>
+            ${DATA.models.map(m => `<th>${m.name}（${tr.id === 'purecode' ? m.a : m.b}）</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>
+          ${DATA.tasks.map(k => `
+            <tr>
+              <td style="font-weight:700;font-size:13px">${k.name}<div class="meta-line">${k.tag}</div></td>
+              ${DATA.models.map(m => `
+                <td>
+                  <div class="mcell" onclick="jumpTo('${tr.id}','${k.id}')">
+                    <video src="videos/${m.slug}__${tr.id}__${k.id}.mp4" muted loop playsinline preload="metadata"
+                      onmouseenter="this.play()" onmouseleave="this.pause()"></video>
+                    <div class="mcell-cap">悬停预览 · 点击同屏对比</div>
+                  </div>
+                </td>
+              `).join('')}
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `).join('');
+}
+
+window.jumpTo = function(track, task) {
+  state.mode = 'compare';
+  state.track = track;
+  state.task = task;
+  document.querySelectorAll('#modeTabs button').forEach(b => b.classList.toggle('active', b.dataset.mode === 'compare'));
+  renderControls();
+  renderStage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+function renderStage() {
+  if (state.mode === 'compare') renderCompare();
+  else if (state.mode === 'blind') renderBlind();
+  else renderMatrix();
+}
+
+document.querySelectorAll('#modeTabs button').forEach(b => b.onclick = () => {
+  state.mode = b.dataset.mode;
+  document.querySelectorAll('#modeTabs button').forEach(x => x.classList.toggle('active', x === b));
+  renderControls();
+  renderStage();
+});
+
+document.getElementById('btnReplay').onclick = () => {
+  document.querySelectorAll('#stage video').forEach(v => { v.currentTime = 0; v.play().catch(()=>{}); });
+};
+
+document.getElementById('btnPlayPause').onclick = () => {
+  const vids = [...document.querySelectorAll('#stage video')];
+  if (!vids.length) return;
+  const shouldPlay = vids[0].paused;
+  vids.forEach(v => shouldPlay ? v.play().catch(()=>{}) : v.pause());
+};
+
+document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => {
+  state.rate = Number(b.dataset.rate);
+  document.querySelectorAll('[data-rate]').forEach(x => x.classList.toggle('active', x === b));
+  applyRateToAll();
+});
+
+document.getElementById('chartsToggle').onclick = () => {
+  const g = document.getElementById('chartsGrid');
+  const h = document.getElementById('chartsHint');
+  const hidden = g.classList.toggle('hidden');
+  h.textContent = hidden ? '点击展开 ▼' : '点击收起 ▲';
+};
+
+window.openLightbox = function(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('open');
+};
+window.closeLightbox = function() {
+  document.getElementById('lightbox').classList.remove('open');
+};
+
+renderBoard();
+renderControls();
+renderStage();
+</script>
+</body>
+</html>
