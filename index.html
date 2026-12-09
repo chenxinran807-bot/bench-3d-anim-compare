@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>3D 人物动作代码生成 Agent 评测 · 48 视频对比台</title>
+<title>3D 人物动作代码生成 · 48 视频产物对比台</title>
 <style>
   :root {
     --bg: #f6f8fa;
@@ -12,7 +12,6 @@
     --muted: #64748b;
     --line: #e2e8f0;
     --accent: #0f766e;
-    --accent-soft: #ecfdf5;
     --dark-vid: #0b101a;
   }
   * { box-sizing: border-box; }
@@ -26,10 +25,10 @@
   .wrap { max-width: 1420px; margin: 0 auto; padding: 24px 20px 64px; }
   header {
     display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
-    gap: 16px; margin-bottom: 20px;
+    gap: 16px; margin-bottom: 18px;
   }
-  h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
-  .sub { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+  .sub { margin: 5px 0 0; color: var(--muted); font-size: 13.5px; }
   .mode-tabs {
     display: inline-flex; background: #e2e8f0; padding: 4px; border-radius: 10px; gap: 4px;
   }
@@ -41,51 +40,6 @@
     background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(15,23,42,.12);
   }
 
-  /* Leaderboard strip */
-  .board {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px;
-  }
-  .mcard {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 14px 16px; position: relative; overflow: hidden;
-  }
-  .mcard::before {
-    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3.5px;
-    background: var(--mcol);
-  }
-  .mcard-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  .mrank { font-size: 12px; font-weight: 700; color: var(--mcol); }
-  .mname { font-size: 15px; font-weight: 700; margin-top: 2px; }
-  .mscore { font-size: 26px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
-  .mscore small { font-size: 12px; font-weight: 500; color: var(--muted); }
-  .mstats {
-    display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px;
-    font-size: 12px; color: #334155;
-  }
-  .mstats span b { color: var(--ink); }
-  .mnote { margin-top: 8px; font-size: 12px; color: var(--muted); }
-
-  /* Collapsible charts bar */
-  .charts-box {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 12px 16px; margin-bottom: 18px;
-  }
-  .charts-head {
-    display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none;
-  }
-  .charts-head strong { font-size: 14px; }
-  .charts-head span { font-size: 12.5px; color: var(--muted); }
-  .charts-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px;
-  }
-  .charts-grid.hidden { display: none; }
-  .chart-item {
-    border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; cursor: zoom-in;
-  }
-  .chart-item img { width: 100%; display: block; }
-  .chart-cap { padding: 6px 10px; font-size: 12px; color: var(--muted); background: #f8fafc; border-top: 1px solid var(--line); }
-
-  /* Filter & controls bar */
   .controls {
     background: var(--card); border: 1px solid var(--line); border-radius: 12px;
     padding: 14px 16px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 12px;
@@ -108,10 +62,7 @@
   .btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
   .meta-line { font-size: 12.5px; color: var(--muted); }
 
-  /* Side-by-side 4-video grid */
-  .grid4 {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
-  }
+  .grid4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
   .vcard {
     background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
     box-shadow: 0 1px 2px rgba(15,23,42,.04);
@@ -122,15 +73,9 @@
   }
   .vtitle { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; }
   .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-  .vbadge {
-    font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-    background: #f1f5f9; color: #334155;
-  }
   .vwrap { background: var(--dark-vid); aspect-ratio: 16/9; position: relative; }
   .vwrap video { width: 100%; height: 100%; display: block; object-fit: contain; }
-  .vfoot { padding: 8px 14px; font-size: 12px; color: var(--muted); background: #fff; }
 
-  /* 2x2 sync blind view */
   .sync-box {
     background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
   }
@@ -150,7 +95,6 @@
   }
   .rpill b { color: var(--ink); }
 
-  /* Matrix 48 overview */
   .matrix-section { margin-bottom: 24px; }
   .matrix-section h3 { margin: 0 0 10px; font-size: 16px; }
   .matrix-table { width: 100%; border-collapse: separate; border-spacing: 8px; }
@@ -163,22 +107,9 @@
   .mcell video { width: 100%; aspect-ratio: 16/9; display: block; background: var(--dark-vid); object-fit: cover; }
   .mcell-cap { padding: 5px 8px; font-size: 11.5px; color: #475569; text-align: center; }
 
-  /* Lightbox */
-  .lightbox {
-    position: fixed; inset: 0; background: rgba(15,23,42,.88); display: none;
-    align-items: center; justify-content: center; padding: 24px; z-index: 999; cursor: zoom-out;
-  }
-  .lightbox.open { display: flex; }
-  .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 8px; background: #fff; }
-
   @media (max-width: 960px) {
-    .board { grid-template-columns: repeat(2, 1fr); }
-    .charts-grid { grid-template-columns: 1fr; }
     .grid4 { grid-template-columns: 1fr; }
     .reveal-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-  @media (max-width: 560px) {
-    .board { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -186,8 +117,8 @@
 <div class="wrap">
   <header>
     <div>
-      <h1>纯代码 3D 人物动作 Agent 评测 · 48 视频对比台</h1>
-      <p class="sub">4 模型 × 2 轨道（A 纯代码从零搭建 / B 统一 65 骨骨架）× 6 动作 = 48 组 30fps 原片 · 双盲同屏评定 + 人眼抽检校准</p>
+      <h1>纯代码 3D 人物动作 · 48 视频产物对比台</h1>
+      <p class="sub">4 模型 × 2 轨道（A 纯代码从零搭建 / B 统一 65 骨骨架）× 6 动作 = 48 组 30fps 原片</p>
     </div>
     <div class="mode-tabs" id="modeTabs">
       <button data-mode="compare" class="active">四模型同屏对比</button>
@@ -195,25 +126,6 @@
       <button data-mode="matrix">48 格总览</button>
     </div>
   </header>
-
-  <section class="board" id="board"></section>
-
-  <section class="charts-box">
-    <div class="charts-head" id="chartsToggle">
-      <strong>量化分析主图（点击图片可全屏放大）</strong>
-      <span id="chartsHint">点击收起 ▲</span>
-    </div>
-    <div class="charts-grid" id="chartsGrid">
-      <div class="chart-item" onclick="openLightbox('charts/fig1_bench48_track_and_leverage.png')">
-        <img src="charts/fig1_bench48_track_and_leverage.png" alt="双轨梯队与能力剥离杠杆" />
-        <div class="chart-cap">图 1：四模型双轨梯队得分与 B-A 能力剥离杠杆</div>
-      </div>
-      <div class="chart-item" onclick="openLightbox('charts/fig2_bench48_behavior_and_efficiency.png')">
-        <img src="charts/fig2_bench48_behavior_and_efficiency.png" alt="Agent 行为构成与看图改错效率前沿" />
-        <div class="chart-cap">图 2：Agent 行为构成拆解与「看图改错」闭环转化效率前沿</div>
-      </div>
-    </div>
-  </section>
 
   <section class="controls" id="controlsBar">
     <div class="row">
@@ -227,19 +139,15 @@
     </div>
     <div class="row">
       <div class="pill-group" id="taskPills"></div>
-      <div class="meta-line" id="taskFocus"></div>
+      <div class="meta-line" id="trackDesc"></div>
     </div>
   </section>
 
   <main id="stage"></main>
 </div>
 
-<div class="lightbox" id="lightbox" onclick="closeLightbox()">
-  <img id="lightboxImg" src="" alt="" />
-</div>
-
 <script>
-const DATA = {"models": [{"slug": "claude-fable-5-2", "name": "Claude Fable 5.2", "color": "#059669", "total": 81.5, "a": 79.0, "b": 84.2, "delta": "+5.2", "calls": 81, "vis": 18.8, "loops": 6.2, "extraImgs": 22.2, "codeKB": 177, "note": "两轨第一，物理节奏与看图纠错最稳，12 题零硬伤"}, {"slug": "gpt-6-2-astra", "name": "GPT-6.2 Astra", "color": "#2563EB", "total": 66.1, "a": 57.5, "b": 74.7, "delta": "+17.2", "calls": 60, "vis": 5.2, "loops": 3.3, "extraImgs": 1.6, "codeKB": 43, "note": "极简稳健，B 轨接地扎实，但发力偏僵、局部易失真"}, {"slug": "gemini-4-neon", "name": "Gemini 4 Neon", "color": "#D97706", "total": 59.5, "a": 62.2, "b": 56.8, "delta": "-5.4", "calls": 77, "vis": 8.8, "loops": 5.2, "extraImgs": 0.9, "codeKB": 97, "note": "唯一 A > B，造型审美上限高（蛙泳双冠），长链路波动大"}, {"slug": "deepseek-v4-1-flash", "name": "DeepSeek V4.1 Flash", "color": "#DC2626", "total": 46.7, "a": 37.0, "b": 56.4, "delta": "+19.4", "calls": 180, "vis": 47.2, "loops": 10.7, "extraImgs": 18.9, "codeKB": 129, "note": "高频看图改错空转（均 180 步 / 47 次看图），视觉判错失灵"}], "tracks": [{"id": "purecode", "name": "A 轨 · 纯代码从零搭建", "desc": "人物、服饰、道具与舞台全靠代码生成，测端到端全栈能力"}, {"id": "ybot3js", "name": "B 轨 · 统一 65 骨骨架", "desc": "给好统一标准人形骨架，剥离建模负担，纯比动作编排与物理自然度"}], "tasks": [{"id": "ballet-5s", "name": "芭蕾舞", "tag": "5s · 进阶", "focus": "旋转衔接、单腿支撑与舒展线条"}, {"id": "breaking-5s", "name": "街舞 Breaking", "tag": "5s · 进阶", "focus": "下地律动、手撑地板步与定格 Freeze"}, {"id": "classical-fan-5s", "name": "古典舞·执扇舞", "tag": "5s · 进阶", "focus": "转身扬扇、屈膝下沉身韵与服装/扇面防穿模"}, {"id": "sword-slash-2s", "name": "持剑连续挥砍", "tag": "2s · 基础", "focus": "步法重心联动与连续双斩发力"}, {"id": "breaststroke-2s", "name": "水面蛙泳", "tag": "2s · 基础", "focus": "俯卧划臂抱水、抬头换气与蹬夹滑行节奏"}, {"id": "backjump-turn-2s", "name": "持剑后跳转身 180°", "tag": "2s · 基础", "focus": "屈膝蓄力、腾空转身 180° 与落地缓冲"}], "blindKey": {"purecode__ballet-5s": {"M1": "DeepSeek V4.1 Flash", "M2": "Gemini 4 Neon", "M3": "Claude Fable 5.2", "M4": "GPT-6.2 Astra"}, "purecode__breaking-5s": {"M1": "DeepSeek V4.1 Flash", "M2": "Claude Fable 5.2", "M3": "Gemini 4 Neon", "M4": "GPT-6.2 Astra"}, "purecode__classical-fan-5s": {"M1": "GPT-6.2 Astra", "M2": "DeepSeek V4.1 Flash", "M3": "Claude Fable 5.2", "M4": "Gemini 4 Neon"}, "purecode__sword-slash-2s": {"M1": "Gemini 4 Neon", "M2": "Claude Fable 5.2", "M3": "GPT-6.2 Astra", "M4": "DeepSeek V4.1 Flash"}, "purecode__breaststroke-2s": {"M1": "Claude Fable 5.2", "M2": "GPT-6.2 Astra", "M3": "DeepSeek V4.1 Flash", "M4": "Gemini 4 Neon"}, "purecode__backjump-turn-2s": {"M1": "Claude Fable 5.2", "M2": "Gemini 4 Neon", "M3": "DeepSeek V4.1 Flash", "M4": "GPT-6.2 Astra"}, "ybot3js__ballet-5s": {"M1": "Gemini 4 Neon", "M2": "DeepSeek V4.1 Flash", "M3": "Claude Fable 5.2", "M4": "GPT-6.2 Astra"}, "ybot3js__breaking-5s": {"M1": "Claude Fable 5.2", "M2": "GPT-6.2 Astra", "M3": "DeepSeek V4.1 Flash", "M4": "Gemini 4 Neon"}, "ybot3js__classical-fan-5s": {"M1": "GPT-6.2 Astra", "M2": "Gemini 4 Neon", "M3": "Claude Fable 5.2", "M4": "DeepSeek V4.1 Flash"}, "ybot3js__sword-slash-2s": {"M1": "Claude Fable 5.2", "M2": "Gemini 4 Neon", "M3": "GPT-6.2 Astra", "M4": "DeepSeek V4.1 Flash"}, "ybot3js__breaststroke-2s": {"M1": "Gemini 4 Neon", "M2": "Claude Fable 5.2", "M3": "GPT-6.2 Astra", "M4": "DeepSeek V4.1 Flash"}, "ybot3js__backjump-turn-2s": {"M1": "Claude Fable 5.2", "M2": "GPT-6.2 Astra", "M3": "Gemini 4 Neon", "M4": "DeepSeek V4.1 Flash"}}};
+const DATA = {"models": [{"slug": "claude-fable-5-2", "name": "Claude Fable 5.2", "color": "#059669"}, {"slug": "gpt-6-2-astra", "name": "GPT-6.2 Astra", "color": "#2563EB"}, {"slug": "gemini-4-neon", "name": "Gemini 4 Neon", "color": "#D97706"}, {"slug": "deepseek-v4-1-flash", "name": "DeepSeek V4.1 Flash", "color": "#DC2626"}], "tracks": [{"id": "purecode", "name": "A 轨 · 纯代码从零搭建", "desc": "人物、服饰、道具与舞台全靠代码生成"}, {"id": "ybot3js", "name": "B 轨 · 统一 65 骨骨架", "desc": "使用统一标准人形骨架，纯比动作编排"}], "tasks": [{"id": "ballet-5s", "name": "芭蕾舞", "tag": "5s"}, {"id": "breaking-5s", "name": "街舞 Breaking", "tag": "5s"}, {"id": "classical-fan-5s", "name": "古典舞·执扇舞", "tag": "5s"}, {"id": "sword-slash-2s", "name": "持剑连续挥砍", "tag": "2s"}, {"id": "breaststroke-2s", "name": "水面蛙泳", "tag": "2s"}, {"id": "backjump-turn-2s", "name": "持剑后跳转身 180°", "tag": "2s"}], "blindKey": {"purecode__ballet-5s": {"M1": "DeepSeek V4.1 Flash", "M2": "Gemini 4 Neon", "M3": "Claude Fable 5.2", "M4": "GPT-6.2 Astra"}, "purecode__breaking-5s": {"M1": "DeepSeek V4.1 Flash", "M2": "Claude Fable 5.2", "M3": "Gemini 4 Neon", "M4": "GPT-6.2 Astra"}, "purecode__classical-fan-5s": {"M1": "GPT-6.2 Astra", "M2": "DeepSeek V4.1 Flash", "M3": "Claude Fable 5.2", "M4": "Gemini 4 Neon"}, "purecode__sword-slash-2s": {"M1": "Gemini 4 Neon", "M2": "Claude Fable 5.2", "M3": "GPT-6.2 Astra", "M4": "DeepSeek V4.1 Flash"}, "purecode__breaststroke-2s": {"M1": "Claude Fable 5.2", "M2": "GPT-6.2 Astra", "M3": "DeepSeek V4.1 Flash", "M4": "Gemini 4 Neon"}, "purecode__backjump-turn-2s": {"M1": "Claude Fable 5.2", "M2": "Gemini 4 Neon", "M3": "DeepSeek V4.1 Flash", "M4": "GPT-6.2 Astra"}, "ybot3js__ballet-5s": {"M1": "Gemini 4 Neon", "M2": "DeepSeek V4.1 Flash", "M3": "Claude Fable 5.2", "M4": "GPT-6.2 Astra"}, "ybot3js__breaking-5s": {"M1": "Claude Fable 5.2", "M2": "GPT-6.2 Astra", "M3": "DeepSeek V4.1 Flash", "M4": "Gemini 4 Neon"}, "ybot3js__classical-fan-5s": {"M1": "GPT-6.2 Astra", "M2": "Gemini 4 Neon", "M3": "Claude Fable 5.2", "M4": "DeepSeek V4.1 Flash"}, "ybot3js__sword-slash-2s": {"M1": "Claude Fable 5.2", "M2": "Gemini 4 Neon", "M3": "GPT-6.2 Astra", "M4": "DeepSeek V4.1 Flash"}, "ybot3js__breaststroke-2s": {"M1": "Gemini 4 Neon", "M2": "Claude Fable 5.2", "M3": "GPT-6.2 Astra", "M4": "DeepSeek V4.1 Flash"}, "ybot3js__backjump-turn-2s": {"M1": "Claude Fable 5.2", "M2": "GPT-6.2 Astra", "M3": "Gemini 4 Neon", "M4": "DeepSeek V4.1 Flash"}}};
 
 const state = {
   mode: 'compare',
@@ -248,30 +156,6 @@ const state = {
   rate: 1.0,
   revealed: false,
 };
-
-function renderBoard() {
-  const el = document.getElementById('board');
-  el.innerHTML = DATA.models.map((m, idx) => `
-    <div class="mcard" style="--mcol:${m.color}">
-      <div class="mcard-top">
-        <div>
-          <div class="mrank">#${idx + 1}</div>
-          <div class="mname">${m.name}</div>
-        </div>
-        <div class="mscore">${m.total.toFixed(1)}<small> /100</small></div>
-      </div>
-      <div class="mstats">
-        <span>A 轨 <b>${m.a.toFixed(1)}</b></span>
-        <span>B 轨 <b>${m.b.toFixed(1)}</b></span>
-        <span>B-A <b>${m.delta}</b></span>
-        <span>均 <b>${m.calls}</b> 步</span>
-        <span>看图 <b>${m.vis}</b> 次</span>
-        <span>闭环 <b>${m.loops}</b> 轮</span>
-      </div>
-      <div class="mnote">${m.note}</div>
-    </div>
-  `).join('');
-}
 
 function renderControls() {
   const tp = document.getElementById('trackPills');
@@ -287,7 +171,7 @@ function renderControls() {
 
   const kp = document.getElementById('taskPills');
   kp.innerHTML = DATA.tasks.map(k => `
-    <button class="pill ${state.task === k.id ? 'active' : ''}" data-task="${k.id}">${k.name} · ${k.tag.split(' ')[0]}</button>
+    <button class="pill ${state.task === k.id ? 'active' : ''}" data-task="${k.id}">${k.name} · ${k.tag}</button>
   `).join('');
   kp.querySelectorAll('button').forEach(b => b.onclick = () => {
     state.task = b.dataset.task;
@@ -297,33 +181,26 @@ function renderControls() {
   });
 
   const curTrack = DATA.tracks.find(t => t.id === state.track);
-  const curTask = DATA.tasks.find(k => k.id === state.task);
-  document.getElementById('taskFocus').textContent = `${curTrack.desc} ｜ 考核要点：${curTask.focus}`;
+  document.getElementById('trackDesc').textContent = curTrack.desc;
   document.getElementById('controlsBar').style.display = state.mode === 'matrix' ? 'none' : 'flex';
 }
 
 function applyRateToAll() {
-  document.querySelectorAll('#stage video').forEach(v => {
-    v.playbackRate = state.rate;
-  });
+  document.querySelectorAll('#stage video').forEach(v => { v.playbackRate = state.rate; });
 }
 
 function renderCompare() {
   const stage = document.getElementById('stage');
-  const isA = state.track === 'purecode';
-  stage.innerHTML = `<div class="grid4">` + DATA.models.map((m, i) => {
+  stage.innerHTML = `<div class="grid4">` + DATA.models.map(m => {
     const src = `videos/${m.slug}__${state.track}__${state.task}.mp4`;
-    const trScore = isA ? m.a : m.b;
     return `
       <div class="vcard">
         <div class="vhead">
-          <div class="vtitle"><span class="dot" style="background:${m.color}"></span>#${i+1} ${m.name}</div>
-          <div class="vbadge">总分 ${m.total.toFixed(1)} · 本轨均分 ${trScore.toFixed(1)}</div>
+          <div class="vtitle"><span class="dot" style="background:${m.color}"></span>${m.name}</div>
         </div>
         <div class="vwrap">
           <video src="${src}" controls loop autoplay muted playsinline preload="metadata"></video>
         </div>
-        <div class="vfoot">均 ${m.calls} 步 · 多模态看图 ${m.vis} 次 · 改错闭环 ${m.loops} 轮 · 额外特写 ${m.extraImgs} 张</div>
       </div>
     `;
   }).join('') + `</div>`;
@@ -372,7 +249,7 @@ function renderMatrix() {
         <thead>
           <tr>
             <th style="width:120px;text-align:left">动作</th>
-            ${DATA.models.map(m => `<th>${m.name}（${tr.id === 'purecode' ? m.a : m.b}）</th>`).join('')}
+            ${DATA.models.map(m => `<th>${m.name}</th>`).join('')}
           </tr>
         </thead>
         <tbody>
@@ -384,7 +261,7 @@ function renderMatrix() {
                   <div class="mcell" onclick="jumpTo('${tr.id}','${k.id}')">
                     <video src="videos/${m.slug}__${tr.id}__${k.id}.mp4" muted loop playsinline preload="metadata"
                       onmouseenter="this.play()" onmouseleave="this.pause()"></video>
-                    <div class="mcell-cap">悬停预览 · 点击同屏对比</div>
+                    <div class="mcell-cap">悬停预览 · 点击对比</div>
                   </div>
                 </td>
               `).join('')}
@@ -436,22 +313,6 @@ document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => {
   applyRateToAll();
 });
 
-document.getElementById('chartsToggle').onclick = () => {
-  const g = document.getElementById('chartsGrid');
-  const h = document.getElementById('chartsHint');
-  const hidden = g.classList.toggle('hidden');
-  h.textContent = hidden ? '点击展开 ▼' : '点击收起 ▲';
-};
-
-window.openLightbox = function(src) {
-  document.getElementById('lightboxImg').src = src;
-  document.getElementById('lightbox').classList.add('open');
-};
-window.closeLightbox = function() {
-  document.getElementById('lightbox').classList.remove('open');
-};
-
-renderBoard();
 renderControls();
 renderStage();
 </script>
